@@ -1,15 +1,36 @@
-import express, { json, Request, Response } from "express"
-import { SecurityService } from "./src/services/security.service"
+import { json, Request, Response } from "express"
+import * as express from "express"
+import { SecurityService } from "./services/security.service"
+import * as RateLimit from "express-rate-limit"
 
 const app = express()
 const PORT = 3000
 
+const limiter = RateLimit({
+    windowMs:15 * 60 * 1000,
+    max:10,
+    message: {
+        error: "Muitas requisicoes detectadas. tente novamente mais tarde"
+    }
+})
+
+const analyzeLimiter = RateLimit({
+     windowMs:5 * 60 * 1000,
+    max:10,
+    message: {
+        error: "Muitas requisicoes detectadas. tente novamente mais tarde"
+    },
+    standardHeaders:true,
+    legacyHeaders:false,
+})
+
 app.use(express.json())
+app.use(limiter)
 
 const securityService = new SecurityService()
 
 //posts
-app.post("/analyze", (req:Request,res:Response)=>{
+app.post("/analyze", analyzeLimiter, (req:Request,res:Response)=>{
     const {ip,payload} = req.body
 
     if(!ip || !payload){
@@ -30,6 +51,9 @@ app.get ("/logs", (req:Request, res:Response)=>{
 app.get("/", (req: Request, res: Response) => {
     res.send("Seja bem-vindo ao site")
 })
+app.get("/teste", (req:Request,res:Response)=>{
+    res.json(securityService.desbloquearIPs())
+}) 
 
 app.get("/blocked",(req:Request, res:Response)=>{
     res.json(securityService.getBlockedIPs())
