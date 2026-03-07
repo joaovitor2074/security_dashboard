@@ -1,16 +1,15 @@
 // import { useState,useEffect } from 'react'
 
 import './App.css'
+import DashBoardPage from './pages/DashBoardPage'
 
 function App() {
   // const [count, setCount] = useState(0)
 
   return (
-   <div>
-      <h1>
-        esse sera um sistema que irei integrar um sistema web
-      </h1>
-   </div>
+   <>
+    <DashBoardPage />
+   </>
   )
 }
 

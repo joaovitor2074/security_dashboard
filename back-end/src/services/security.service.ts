@@ -4,6 +4,7 @@ import { SecurityLog } from "../models/log.model";
 
 
 export class SecurityService {
+    
     private logs: SecurityLog[] = [];
     private blockedIPs: Map<string, number> = new Map()
 
@@ -30,7 +31,7 @@ export class SecurityService {
             blocked = true
 
             // this.blockedIPs.add(ip)
-            this.blockIP(ip, 10 * 60 * 1000)
+            this.blockIP(ip, 10 * 1000)
         }
 
         const log: SecurityLog = {
@@ -50,6 +51,7 @@ export class SecurityService {
             blocked
         }
     }
+    
 
     private blockIP(ip: string, duration: number) {
         const expiresAt = Date.now() + duration
@@ -71,7 +73,9 @@ export class SecurityService {
     }
 
     getLogs() {
+        
         return this.logs
+        
     }
 
     getBlockedIPs() {
@@ -82,6 +86,27 @@ export class SecurityService {
         }))
     }
 
+    getstats(){
+        const uniqueIPs = new Set(this.logs.map(log => log.ip))
+        const totalUniqueIPs = uniqueIPs.size
+        const blockedIps = this.blockedIPs.size
+        const total = this.logs.length
+        const highRisk = this.logs.filter(log => log.risk === RiskLevel.HIGH).length
+        const blocked = this.blockedIPs.size
+
+        const blockRate = 
+            totalUniqueIPs ===0
+               ? 0
+               : Number(((blockedIps / totalUniqueIPs) * 100).toFixed(2))
+
+        return {
+            totalRequests:total,
+            totalUniqueIPs,
+            blockRate,
+            highRiskRequests:highRisk,
+            blockedIPs:blocked
+        }
+    }
 
 
 

@@ -3,6 +3,8 @@ import * as express from "express"
 import { SecurityService } from "./services/security.service"
 import * as RateLimit from "express-rate-limit"
 
+import * as cors from "cors"
+
 const app = express()
 const PORT = 3000
 
@@ -25,12 +27,17 @@ const analyzeLimiter = RateLimit({
 })
 
 app.use(express.json())
+app.use(cors({
+    origin: "http://localhost:5173"
+}))
+
+
 app.use(limiter)
 
 const securityService = new SecurityService()
 
 //posts
-app.post("/analyze", analyzeLimiter, (req:Request,res:Response)=>{
+app.post("/analyze", (req:Request, res:Response) => {
     const {ip,payload} = req.body
 
     if(!ip || !payload){
@@ -41,23 +48,28 @@ app.post("/analyze", analyzeLimiter, (req:Request,res:Response)=>{
 
     return res.json(result)
 })
+
+
 //-----------------------------------------
 //gets
 
 app.get ("/logs", (req:Request, res:Response)=>{
     return res.json(securityService.getLogs())
+    
 })
 
 app.get("/", (req: Request, res: Response) => {
     res.send("Seja bem-vindo ao site")
 })
-app.get("/teste", (req:Request,res:Response)=>{
-    res.json(securityService.desbloquearIPs())
+app.get("/stats", (req:Request,res:Response)=>{
+    res.json(securityService.getstats())
 }) 
 
 app.get("/blocked",(req:Request, res:Response)=>{
     res.json(securityService.getBlockedIPs())
 })
+
+
 
 app.listen(PORT, () => {
     console.log("Back-end iniciado com sucesso 🚀")
